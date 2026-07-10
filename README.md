@@ -1,4 +1,4 @@
-# allin-friedberg
+# all-friedberg
 
 A Python CLI that takes the URL of an [All-In Podcast](https://www.youtube.com/@allin) episode on YouTube and produces a **chapters-style text block** suitable for posting as a YouTube comment. Each line is a plain timestamp (which YouTube auto-links, seeking the video to that point) plus a short, informative topic label, marking segments where **David Friedberg** is the primary speaker.
 
