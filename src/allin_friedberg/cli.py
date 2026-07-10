@@ -35,9 +35,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("url", help="YouTube URL of the episode")
     p.add_argument(
         "--format",
-        choices=["comment", "json", "all"],
+        choices=["comment", "json", "links", "all"],
         default="all",
-        help="output to print (default: all)",
+        help="output to print; 'links' emits clickable YouTube URLs per segment "
+             "for manual inspection (default: all)",
     )
     p.add_argument("--max-gap", type=float, default=9.0, metavar="SECONDS",
                    help="longest bridgeable non-Friedberg span between his utterances (default: 9.0)")
@@ -64,7 +65,7 @@ def run(args: argparse.Namespace) -> int:
     # Imports are deferred so `--help` and the pure stages stay dependency-light.
     from .acquire import acquire
     from .label import label_segments
-    from .render import render_comment, render_json
+    from .render import render_comment, render_json, render_links
     from .segments import extract_segments
     from .speakers import resolve_speakers, target_label
     from .transcribe import transcribe
@@ -117,6 +118,12 @@ def run(args: argparse.Namespace) -> int:
             if args.format == "all":
                 print()
             print(comment)
+    if args.format in ("links", "all"):
+        links = render_links(cache.video_id, segments)
+        if links:
+            if args.format == "all":
+                print("\ninspection links:")
+            print(links)
     print(f"\ncanonical JSON written to {cache.segments_path}", file=sys.stderr)
     return EXIT_OK
 

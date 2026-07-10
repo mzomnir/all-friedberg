@@ -1,7 +1,12 @@
 """Unit tests for timestamp formatting and the comment renderer."""
 
 from allin_friedberg.models import Segment
-from allin_friedberg.render import format_duration_min, format_timestamp, render_comment
+from allin_friedberg.render import (
+    format_duration_min,
+    format_timestamp,
+    render_comment,
+    render_links,
+)
 
 
 def seg(start_s: int, talk_s: int, label: str, span_s: int | None = None) -> Segment:
@@ -74,3 +79,24 @@ def test_top_n_selected_by_talk_time_then_ordered_by_timestamp():
 
 def test_empty_segments_render_empty_comment():
     assert render_comment([]) == ""
+
+
+# -- inspection links renderer --
+
+def test_links_include_seek_url_and_are_uncapped():
+    segments = [
+        seg(900, 200, "Third"),
+        seg(100, 60, "First"),
+        seg(500, 300, "Second"),
+    ]
+    links = render_links("wgdxSCsmS-Q", segments)
+    lines = links.splitlines()
+    # all segments present (no cap), ordered by timestamp
+    assert "https://www.youtube.com/watch?v=wgdxSCsmS-Q&t=100s" in lines[1]
+    assert "https://www.youtube.com/watch?v=wgdxSCsmS-Q&t=500s" in lines[3]
+    assert "https://www.youtube.com/watch?v=wgdxSCsmS-Q&t=900s" in lines[5]
+    assert lines[0].startswith("1:40 – First")
+
+
+def test_links_empty_for_no_segments():
+    assert render_links("abc", []) == ""

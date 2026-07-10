@@ -42,6 +42,22 @@ def render_json(
     }
 
 
+def render_links(video_id: str, segments: list[Segment]) -> str:
+    """Clickable YouTube URLs for manually inspecting every qualifying segment.
+
+    Unlike the comment renderer this is never capped — inspection wants all
+    segments, in timestamp order.
+    """
+    lines = []
+    for seg in sorted(segments, key=lambda s: s.start_ms):
+        label = seg.label or "Friedberg segment"
+        url = f"https://www.youtube.com/watch?v={video_id}&t={seg.start_ms // 1000}s"
+        lines.append(
+            f"{format_timestamp(seg.start_ms)} – {label} ({format_duration_min(seg.span_ms)})\n    {url}"
+        )
+    return "\n".join(lines)
+
+
 def render_comment(segments: list[Segment], max_segments: int = 10) -> str:
     """Chapters-style text block for a YouTube comment.
 

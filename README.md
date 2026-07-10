@@ -71,7 +71,9 @@ The cache lives at `~/.cache/allin-friedberg/<video_id>/` containing `audio.m4a`
 ```
 allin-friedberg <youtube-url> [options]
 
-  --format comment|json|all    output to print (default: all)
+  --format comment|json|links|all   output to print (default: all)
+                               'links' emits a clickable YouTube URL per segment
+                               (watch?v=ID&t=SECONDSs) for manual inspection
   --max-gap SECONDS            default 9.0
   --min-share FLOAT            default 0.87
   --min-duration SECONDS       default 30.0   (cumulative Friedberg talk time)
